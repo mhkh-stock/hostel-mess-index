@@ -1,5 +1,12 @@
 # Hostel + Mess Index
 
+**Live:** https://hostel-mess-index.netlify.app (Netlify)
+
+> Live-site scope, honestly: the Netlify version is the public index with a
+> moderated submit form. Manager accounts/login, student reviews and manager
+> self-edit (described below for the full local version) are not ported to the
+> live site yet.
+
 Structured, verified hostel/PG rents + mess rates + price history by
 university area — Peshawar, Lahore, Islamabad. Managers run their own
 listings (fees, photos, map, contact, rental period) and students log
