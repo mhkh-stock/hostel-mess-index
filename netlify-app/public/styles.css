@@ -1,0 +1,50 @@
+/* Hostel + Mess Index — design tokens carried from the original app:
+   light grey canvas, white pill nav, frosted cards, orange accent.
+   Text/filled buttons use deeper oranges for WCAG AA contrast. */
+:root{--bg:#e8e8ec;--surface:#fff;--text:#1f1e26;--muted:#55555f;--accent:#ff6b1a;
+--accent-text:#9a3412;--accent-btn:#c2410a;--green-bg:#dcfce7;--green-text:#166534;
+--amber-bg:#fef3c7;--amber-text:#92400e;--blue-bg:#e0e7ff;--blue-text:#3730a3;
+--red-bg:#fee2e2;--red-text:#991b1b;--border:#dcdce2;--radius:18px;--shadow:0 8px 24px rgba(31,30,38,.08);--tap:44px}
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;background:var(--bg);color:var(--text);line-height:1.5}
+a{color:var(--accent-text)}:focus-visible{outline:3px solid var(--accent-btn);outline-offset:2px}
+.topnav{position:sticky;top:12px;z-index:50;display:flex;align-items:center;gap:12px;flex-wrap:wrap;width:calc(100% - 24px);max-width:1180px;margin:12px auto 0;padding:8px 12px;background:var(--surface);border:1px solid var(--border);border-radius:999px;box-shadow:var(--shadow)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:800}
+.logo-dot{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--accent);font-weight:800}
+.nav-pills{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.nav-pill{display:inline-flex;align-items:center;min-height:var(--tap);padding:6px 14px;border-radius:999px;color:var(--muted);text-decoration:none;font-weight:600}
+.nav-pill.is-active{background:var(--bg);color:var(--text)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+.hero{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px;margin:18px 0}
+.hero h1{margin:0 0 8px;font-size:1.7rem}.sub{color:var(--muted);margin:0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.listing h3{margin:6px 0}.price{font-size:1.25rem;font-weight:800}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:700}
+.b-verified{background:var(--green-bg);color:var(--green-text)}
+.b-listed{background:var(--blue-bg);color:var(--blue-text)}
+.b-example{background:var(--amber-bg);color:var(--amber-text)}
+.b-pending{background:var(--amber-bg);color:var(--amber-text)}
+.warn{background:var(--amber-bg);color:var(--amber-text);border-radius:12px;padding:10px 14px;font-weight:600}
+.note{color:var(--muted);font-size:.92rem}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{font-weight:600;font-size:.92rem;display:block}
+input,select,textarea{width:100%;min-height:var(--tap);margin-top:4px;padding:9px 12px;border:1px solid var(--border);border-radius:12px;font:inherit;background:#fff;color:var(--text)}
+textarea{min-height:80px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--tap);padding:9px 20px;border:0;border-radius:999px;background:var(--accent-btn);color:#fff;font-weight:700;cursor:pointer;text-decoration:none;font:inherit}
+.btn:hover{background:var(--accent-text)}
+.btn-light{background:var(--bg);color:var(--text);border:1px solid var(--border)}
+.btn-danger{background:var(--red-text)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{min-height:var(--tap);padding:8px 16px;border-radius:999px;border:1px solid var(--border);background:#fff;font-weight:600;cursor:pointer;font:inherit}
+.chip:hover{border-color:var(--accent-btn);color:var(--accent-text)}
+table{width:100%;border-collapse:collapse}th,td{padding:9px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.photos figure{margin:0}.photos img{width:100%;height:180px;object-fit:cover;border-radius:12px;border:1px solid var(--border)}
+.msg{border-radius:12px;padding:12px 16px;font-weight:600;margin:12px 0}
+.msg-ok{background:var(--green-bg);color:var(--green-text)}
+.msg-err{background:var(--red-bg);color:var(--red-text)}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.checks{display:flex;gap:14px;flex-wrap:wrap}.checks label{display:flex;gap:6px;align-items:center;font-weight:500}
+.checks input{width:auto;min-height:auto}
+footer{color:var(--muted);font-size:.9rem;padding:24px 16px;max-width:1180px;margin:0 auto}
+@media(max-width:640px){.hero h1{font-size:1.35rem}.nav-pills{margin-left:0}}

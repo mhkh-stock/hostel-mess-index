@@ -1,0 +1,28 @@
+# Hostel + Mess Index — Netlify site config.
+# CREDIT DISCIPLINE (Free plan, 300 shared credits/month):
+#  - Production deploy = 15 credits. Deploy previews are free.
+#  - NEVER enable auto-deploy on every push. Batch changes, preview first,
+#    then ONE production deploy.
+#  - If connected to Git, turn OFF automatic production deploys
+#    (Site settings > Build & deploy > Continuous deployment).
+# When pushed into the hostel repo as netlify-app/, set Base directory
+# to netlify-app in the Netlify dashboard (publish/functions below are
+# relative to that base).
+[build]
+  command = "npm run build"
+  publish = "public"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "no-referrer"
+    Content-Security-Policy = "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'"

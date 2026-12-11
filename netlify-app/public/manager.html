@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manager submit — Hostel + Mess Index</title>
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/styles.css"></head>
+<body>
+<header class="topnav">
+  <a class="brand" href="/"><span class="logo-dot" aria-hidden="true">H</span> Hostel + Mess Index</a>
+  <nav class="nav-pills" aria-label="Sections">
+    <a class="nav-pill" href="/">Browse</a>
+    <a class="nav-pill is-active" href="/manager.html">Manager submit</a>
+    <a class="nav-pill" href="/admin.html">Master</a>
+  </nav>
+</header>
+<main class="wrap">
+  <section class="hero"><h1>Submit your hostel</h1>
+    <p class="sub">Your listing stays <b>pending and invisible</b> until the master approves it. Approved listings show as LISTED (unverified claim) until separately verified with a source.</p>
+  </section>
+  <section class="card">
+    <div id="msg"></div>
+    <form id="submitForm">
+      <div class="form-grid">
+        <label>Hostel name *<input name="name" required maxlength="120"></label>
+        <label>City *<select name="city" id="city" required></select></label>
+        <label>Area *<select name="area" id="area" required></select></label>
+        <label>Near university<input name="near_university" maxlength="120"></label>
+        <label>Type *<select name="type"><option value="boys">Boys</option><option value="girls">Girls</option><option value="family">Family</option></select></label>
+        <label>Room *<select name="room"><option value="single">Single</option><option value="double">Double</option><option value="triple">Triple</option><option value="dorm">Dorm</option></select></label>
+        <label>Rent (PKR) *<input name="rent_pkr" type="number" min="1" max="499999" required></label>
+        <label>Rent basis<select name="price_basis"><option value="month">Per month</option><option value="semester">Per semester</option></select></label>
+        <label>Mess included?<select name="mess_included"><option value="">No / separate</option><option value="1">Yes, included in rent</option></select></label>
+        <label>Mess price if separate (PKR/month)<input name="mess_pkr" type="number" min="0"></label>
+        <label>Meals per day<input name="meals_per_day" type="number" min="0" max="5" value="0"></label>
+        <label>Manager name *<input name="manager_name" required maxlength="80"></label>
+        <label>Contact mobile * (03xxxxxxxxx)<input name="contact_phone" required inputmode="tel" placeholder="03001234567"></label>
+        <label>WhatsApp (if different)<input name="whatsapp" inputmode="tel"></label>
+        <label>Email<input name="contact_gmail" type="email"></label>
+        <label>Address<input name="address" maxlength="300"></label>
+        <label>Google Maps link<input name="maps_url" placeholder="https://maps.app.goo.gl/…"></label>
+        <label>Distance from university<input name="distance_text" maxlength="120" placeholder="e.g. 5 min walk"></label>
+        <label>Security deposit (PKR)<input name="security_deposit_pkr" type="number" min="0"></label>
+        <label>Advance (PKR)<input name="advance_pkr" type="number" min="0"></label>
+        <label>Admission fee (PKR)<input name="admission_fee_pkr" type="number" min="0"></label>
+        <label>Total seats<input name="seats_total" type="number" min="0"></label>
+        <label>Seats available<input name="seats_available" type="number" min="0"></label>
+      </div>
+      <p><label>Facilities</label>
+      <span class="checks" id="facilities"></span></p>
+      <label>Mess menu<textarea name="mess_menu" maxlength="1000"></textarea></label>
+      <label>Rules<textarea name="rules" maxlength="1000"></textarea></label>
+      <p><button class="btn" type="submit" id="submitBtn">Submit for master approval</button></p>
+    </form>
+  </section>
+
+  <section class="card" id="photoCard">
+    <h2>Add photos</h2>
+    <p class="note">Photos are resized in your browser before upload (large phone photos are fine) and stay <b>pending — not public</b> until the master approves each one. Max 8 per listing. JPG/PNG/WebP.</p>
+    <div id="photoMsg"></div>
+    <div class="form-grid">
+      <label>Listing ID *<input id="photoListingId" type="number" min="1" placeholder="From your submission"></label>
+      <label>Photo kind<select id="photoKind">
+        <option value="hostel">Hostel</option><option value="room">Room</option>
+        <option value="mess">Mess</option><option value="location">Location</option></select></label>
+      <label>Caption<input id="photoCaption" maxlength="200"></label>
+      <label>Photo *<input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+    </div>
+    <p><button class="btn btn-light" id="photoBtn" type="button">Resize &amp; upload photo</button></p>
+  </section>
+</main>
+<footer>Submitting false prices or photos of another hostel will get the listing rejected.</footer>
+<script src="/shared.js"></script><script src="/manager.js"></script>
+</body></html>

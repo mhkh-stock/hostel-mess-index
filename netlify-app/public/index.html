@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hostel + Mess Index — Pakistan</title>
+<meta name="description" content="Hostel rents + mess rates by university area — Peshawar, Lahore, Islamabad. Verified vs listed, honestly labelled.">
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/styles.css"></head>
+<body>
+<header class="topnav">
+  <a class="brand" href="/"><span class="logo-dot" aria-hidden="true">H</span> Hostel + Mess Index</a>
+  <nav class="nav-pills" aria-label="Sections">
+    <a class="nav-pill is-active" href="/">Browse</a>
+    <a class="nav-pill" href="/manager.html">Manager submit</a>
+    <a class="nav-pill" href="/admin.html">Master</a>
+  </nav>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <h1>Find a hostel near your university</h1>
+    <p class="sub">Hostel rents + mess rates by university area — Peshawar · Lahore · Islamabad.</p>
+    <p class="note" id="honestyNote">VERIFIED = master-confirmed with a source and date. LISTED = manager-submitted, unverified. SAMPLE/EXAMPLE rows are demo only. No booking or payment happens here.</p>
+    <p id="counts" class="note" aria-live="polite"></p>
+  </section>
+
+  <section class="card" aria-label="Quick filters">
+    <h2>Quick filters</h2>
+    <p class="note">Shortcuts — plain filters, not AI.</p>
+    <div class="chips" id="quickChips">
+      <button class="chip" type="button" data-q="girls">Girls hostels</button>
+      <button class="chip" type="button" data-q="boys">Boys hostels</button>
+      <button class="chip" type="button" data-q="mess">Mess included</button>
+      <button class="chip" type="button" data-q="cheap">Under PKR 15,000/month</button>
+      <button class="chip" type="button" data-q="verified">Verified only</button>
+      <button class="chip" type="button" data-q="clear">Clear all</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Search and filters">
+    <div class="filters">
+      <label>Search<input id="fQ" type="search" placeholder="Name, area, university"></label>
+      <label>City<select id="fCity"><option value="">All cities</option></select></label>
+      <label>Area<select id="fArea"><option value="">All areas</option></select></label>
+      <label>Type<select id="fType"><option value="">Boys / girls / family</option>
+        <option value="boys">Boys</option><option value="girls">Girls</option><option value="family">Family</option></select></label>
+      <label>Room<select id="fRoom"><option value="">Any room</option>
+        <option value="single">Single</option><option value="double">Double</option>
+        <option value="triple">Triple</option><option value="dorm">Dorm</option></select></label>
+      <label>Mess<select id="fMess"><option value="">Any</option>
+        <option value="included">Mess included</option><option value="separate">Mess separate</option></select></label>
+      <label>Max rent / month (PKR)<input id="fMax" type="number" min="0" step="500" placeholder="e.g. 20000"></label>
+      <label>Sort<select id="fSort"><option value="asc">Cheapest first</option><option value="desc">Highest first</option></select></label>
+      <label>Show SAMPLE examples<select id="fExamples"><option value="">No</option><option value="1">Yes (demo rows)</option></select></label>
+    </div>
+    <p><button class="btn" id="searchBtn" type="button">Search</button></p>
+    <div id="msg"></div>
+  </section>
+
+  <section aria-label="Listings"><div class="grid" id="results"></div>
+    <p class="note" id="emptyNote" hidden>No hostels match. Try widening the filters.</p>
+  </section>
+
+  <section class="card" id="compareCard" aria-label="Compare">
+    <h2>Compare (pick 2–3 above)</h2>
+    <div id="compareOut"><p class="note">Tick “Compare” on 2 or 3 listings.</p></div>
+  </section>
+
+  <section class="card" aria-label="Monthly cost calculator">
+    <h2>Monthly cost calculator</h2>
+    <div class="filters">
+      <label>Hostel<select id="calcListing"></select></label>
+      <label>Your extras / month (PKR)<input id="calcExtras" type="number" min="0" value="0"></label>
+    </div>
+    <p><button class="btn btn-light" id="calcBtn" type="button">Calculate</button></p>
+    <div id="calcOut" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-label="Market reference ranges">
+    <h2>Market reference ranges</h2>
+    <p class="note">Published market ranges — never one hostel's rent. Source and date on every row.</p>
+    <div id="referenceOut"><p class="note">Loading…</p></div>
+  </section>
+</main>
+<footer>Hostel + Mess Index — prices are claims with sources, not guarantees. Always visit and confirm before paying anyone.</footer>
+<script src="/shared.js"></script><script src="/app.js"></script>
+</body></html>

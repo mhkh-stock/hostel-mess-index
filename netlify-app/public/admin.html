@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Master — Hostel + Mess Index</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/styles.css"></head>
+<body>
+<header class="topnav">
+  <a class="brand" href="/"><span class="logo-dot" aria-hidden="true">H</span> Hostel + Mess Index</a>
+  <nav class="nav-pills" aria-label="Sections">
+    <a class="nav-pill" href="/">Browse</a>
+    <a class="nav-pill" href="/manager.html">Manager submit</a>
+    <a class="nav-pill is-active" href="/admin.html">Master</a>
+  </nav>
+</header>
+<main class="wrap">
+  <section class="hero"><h1>Master approval</h1>
+    <p class="sub">Enter the master code for this session only — it is kept in page memory, never stored in the browser. If no code is configured on the deployment, admin stays disabled (fail-closed).</p>
+    <div class="filters">
+      <label>Master code<input id="code" type="password" autocomplete="current-password"></label>
+    </div>
+    <p><button class="btn" id="loadBtn" type="button">Load approval queue</button></p>
+    <div id="msg"></div>
+  </section>
+  <section class="card"><h2>Pending listings</h2><div id="pendingListings"><p class="note">Not loaded.</p></div></section>
+  <section class="card"><h2>Pending photos</h2><div id="pendingPhotos"><p class="note">Not loaded.</p></div></section>
+  <section class="card"><h2>All listings</h2><div id="allListings"><p class="note">Not loaded.</p></div></section>
+</main>
+<script src="/shared.js"></script><script src="/admin.js"></script>
+</body></html>
