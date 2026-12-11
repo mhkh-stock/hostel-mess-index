@@ -203,7 +203,7 @@ th{background:var(--bg)}
 .scene-empty h3{margin-top:0}
 .scene-empty p{color:var(--text-muted)}
 
-/* ---- Phase 3: stat cards + Ask Hostel AI panel ----
+/* ---- Phase 3: stat cards + Quick filters panel ----
    Stat cards reuse the Phase 1 glass card (blur 12px, hover lift
    -5px); the panel mirrors the reel's Neon panel (slides in from the
    right, header + close button, quick chips at the bottom) but holds
@@ -213,24 +213,24 @@ th{background:var(--bg)}
 .stat-label{margin:0;color:var(--text-muted);font-size:.9rem;font-weight:600}
 .stat-value{margin:.25rem 0;font-size:1.55rem;font-weight:800;line-height:1.2;overflow-wrap:break-word}
 .stat-note{margin:0;color:var(--text-muted);font-size:.85rem}
-.ai-panel{position:fixed;right:16px;top:50%;z-index:70;width:340px;max-width:calc(100vw - 32px);padding:16px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--glass-border);border-radius:var(--radius);box-shadow:var(--shadow-lg);transform:translate(120%,-50%);transition:transform .25s ease}
-.ai-panel.is-open{transform:translate(0,-50%)}
-.ai-panel[hidden]{display:none}
-.ai-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-.ai-panel-title{display:flex;gap:8px;align-items:flex-start}
-.ai-panel-dot{width:10px;height:10px;flex:none;margin-top:7px;border-radius:50%;background:var(--accent)}
-.ai-panel-title b{display:block;font-size:1rem}
-.ai-panel-sub{display:block;color:var(--text-muted);font-size:.85rem}
-.ai-close{flex:none}
-.ai-honest{color:var(--text-muted);font-size:.9rem}
-.ai-chips{display:flex;flex-wrap:wrap;gap:8px}
-.ai-chips button{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--radius-pill);padding:8px 12px;min-height:var(--tap);font-weight:600;font-size:.9rem;cursor:pointer}
-.ai-chips button:hover{background:var(--bg)}
-.ai-status{font-weight:600}
-.ai-status:empty{display:none}
-.ai-pending{color:var(--text-muted)}
-.ai-show-all{margin-top:4px}
-.ai-show-all[hidden]{display:none}
+.quick-panel{position:fixed;right:16px;top:50%;z-index:70;width:340px;max-width:calc(100vw - 32px);padding:16px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--glass-border);border-radius:var(--radius);box-shadow:var(--shadow-lg);transform:translate(120%,-50%);transition:transform .25s ease}
+.quick-panel.is-open{transform:translate(0,-50%)}
+.quick-panel[hidden]{display:none}
+.quick-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.quick-panel-title{display:flex;gap:8px;align-items:flex-start}
+.quick-panel-dot{width:10px;height:10px;flex:none;margin-top:7px;border-radius:50%;background:var(--accent)}
+.quick-panel-title b{display:block;font-size:1rem}
+.quick-panel-sub{display:block;color:var(--text-muted);font-size:.85rem}
+.quick-close{flex:none}
+.quick-honest{color:var(--text-muted);font-size:.9rem}
+.quick-chips{display:flex;flex-wrap:wrap;gap:8px}
+.quick-chips button{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--radius-pill);padding:8px 12px;min-height:var(--tap);font-weight:600;font-size:.9rem;cursor:pointer}
+.quick-chips button:hover{background:var(--bg)}
+.quick-status{font-weight:600}
+.quick-status:empty{display:none}
+.quick-pending{color:var(--text-muted)}
+.quick-show-all{margin-top:4px}
+.quick-show-all[hidden]{display:none}
 
 /* ---- Tablet: keep the greeting and the action pills apart ----
    At ~640–1100px the greeting card (340px) + the four action pills
@@ -271,8 +271,8 @@ th{background:var(--bg)}
   .stats{grid-template-columns:1fr}
   .login-grid{grid-template-columns:1fr}
   .field-grid{grid-template-columns:1fr}
-  .ai-panel{top:auto;bottom:84px;right:12px;left:12px;width:auto;max-width:none;transform:translateY(130%)}
-  .ai-panel.is-open{transform:translateY(0)}
+  .quick-panel{top:auto;bottom:84px;right:12px;left:12px;width:auto;max-width:none;transform:translateY(130%)}
+  .quick-panel.is-open{transform:translateY(0)}
 }
 
 /* ---- Phase 4: the four remaining pages in the same shell ----

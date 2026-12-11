@@ -98,7 +98,7 @@
   bounds, zoom wiring; 19 new in Phase 3 — see below). No real-browser
   / 375px visual check yet — that is still outstanding (Hashir's PC re-test).
 
-### Phase 3 — (built 2026-11-06, stat cards + Ask Hostel AI panel)
+### Phase 3 — (built 2026-11-06, stat cards + Quick filters panel)
 - Four glass stat cards (Phase 1 glass-card component, hover lift)
   in a row above the listing list, responsive (4 → 2 → 1 columns).
   Every number is computed from live API data, never hardcoded:
@@ -111,9 +111,9 @@
   listed yet", never a fake number. On the seed the Rooms card reads 0
   ("seats stated only — none stated yet") because no seed row states
   seat numbers — honest, not a claim of zero rooms.
-- "Ask Hostel AI" panel, same look as the reel's Neon panel (slides in
+- "Quick filters" panel, same look as the reel's Neon panel (slides in
   from the right, header + close button, quick chips at the bottom),
-  opened by the "Ask Hostel AI" pill in the action-pills area. The
+  opened by the "Quick filters" pill in the action-pills area. The
   panel holds ONLY real shortcuts — no chat, no input pretending to
   answer, no Auto-coach toggle — and says so: "Shortcuts — no AI here
   yet. Each button filters the real list below." Chips: Show pending

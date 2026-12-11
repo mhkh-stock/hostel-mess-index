@@ -3,7 +3,7 @@
 // manager portal / listing-fields rules + the Phase 3 photo rules + the
 // Phase 4 student-review rules + the Phase 5 final-review fixes + the
 // 3D-dashboard Phase 1 shell + the Phase 2 3D scene + the Phase 3 stat
-// cards + Ask Hostel AI panel, then kills the server and deletes the DB.
+// cards + Quick filters panel, then kills the server and deletes the DB.
 'use strict';
 const { spawn } = require('node:child_process');
 const httpMod = require('node:http');
@@ -646,28 +646,43 @@ async function main() {
     ok('photo test hostel created', photoHostel.status === 201, photoHostel.status);
     const phId = photoHostel.d.listing.id;
 
-    // 12a. Real JPEG upload -> 200, approved, random stored name, file on disk.
+    // 12a. Real JPEG upload -> 200, PENDING master approval (Phase-2
+    // moderation: manager photos are not public on upload), random name.
     const up1 = await uploadPhoto(mgr1.cookie, { listing_id: String(phId), kind: 'hostel', caption: 'Front gate' }, jpegFile);
-    ok('manager uploads a real JPEG for their own listing (200, approved)',
-      up1.status === 200 && up1.d.photo && up1.d.photo.status === 'approved' && up1.d.photo.kind === 'hostel' && up1.d.photo.caption === 'Front gate', up1);
+    ok('manager uploads a real JPEG for their own listing (200, pending approval)',
+      up1.status === 200 && up1.d.photo && up1.d.photo.status === 'pending' && up1.d.photo.kind === 'hostel' && up1.d.photo.caption === 'Front gate', up1);
     ok('stored filename is random photo-<32 hex>.jpg, never the upload name',
       /^photo-[0-9a-f]{32}\.jpg$/.test(up1.d.photo.filename) && up1.d.photo.filename !== 'gate.jpg', up1.d.photo.filename);
     ok('uploaded JPEG file exists on disk under the uploads dir',
       fs.existsSync(path.join(UPLOADS, up1.d.photo.filename)));
-    const fetchJpeg = await fileGet('/api/photos/file/' + up1.d.photo.filename);
-    ok('public GET of the approved JPEG is 200 with image MIME + nosniff',
-      fetchJpeg.status === 200 && (fetchJpeg.headers['content-type'] || '').startsWith('image/jpeg') && fetchJpeg.headers['x-content-type-options'] === 'nosniff', fetchJpeg.headers);
+    const fetchJpegPending = await fileGet('/api/photos/file/' + up1.d.photo.filename);
+    ok('pending manager JPEG is NOT public before master approval (404)', fetchJpegPending.status === 404, fetchJpegPending.status);
 
     // 12b. Real PNG + WebP uploads -> 200 with the right MIME on fetch.
     const upPng = await uploadPhoto(mgr1.cookie, { listing_id: String(phId), kind: 'room', caption: '' },
       { field: 'photo', filename: 'room.png', contentType: 'image/png', data: PNG });
-    ok('manager uploads a real PNG (200, approved)', upPng.status === 200 && upPng.d.photo.status === 'approved', upPng);
+    ok('manager uploads a real PNG (200, pending)', upPng.status === 200 && upPng.d.photo.status === 'pending', upPng);
+    const fetchPngPending = await fileGet('/api/photos/file/' + upPng.d.photo.filename);
+    ok('pending manager PNG is NOT public before approval (404)', fetchPngPending.status === 404, fetchPngPending.status);
+    const upWebp = await uploadPhoto(mgr1.cookie, { listing_id: String(phId), kind: 'mess', caption: 'Mess hall' },
+      { field: 'photo', filename: 'mess.webp', contentType: 'image/webp', data: WEBP });
+    ok('manager uploads a real WebP (200, pending)', upWebp.status === 200 && upWebp.d.photo.status === 'pending', upWebp);
+    // Master photo queue: lists the 3 pending, approve makes them public.
+    const queueNoCode = await masterGet('/api/master/photos/pending');
+    ok('master photo queue without code is 403', queueNoCode.status === 403, queueNoCode.status);
+    const queue = await masterGet('/api/master/photos/pending', MASTER);
+    ok('master photo queue lists pending manager photos with listing name',
+      queue.status === 200 && queue.d.photos.length === 3 && queue.d.photos.every(ph => ph.listing_name === 'P3 Photo Hostel'), queue.d);
+    for (const up of [up1, upPng, upWebp]) {
+      const dec = await masterPost('/api/master/photos/' + up.d.photo.id + '/approve', {}, MASTER);
+      ok('master approves pending manager photo ' + up.d.photo.id, dec.status === 200 && dec.d.photo.status === 'approved', dec);
+    }
+    const fetchJpeg = await fileGet('/api/photos/file/' + up1.d.photo.filename);
+    ok('public GET of the approved JPEG is 200 with image MIME + nosniff',
+      fetchJpeg.status === 200 && (fetchJpeg.headers['content-type'] || '').startsWith('image/jpeg') && fetchJpeg.headers['x-content-type-options'] === 'nosniff', fetchJpeg.headers);
     const fetchPng = await fileGet('/api/photos/file/' + upPng.d.photo.filename);
     ok('public GET of the approved PNG is 200 image/png',
       fetchPng.status === 200 && (fetchPng.headers['content-type'] || '').startsWith('image/png'), fetchPng.headers);
-    const upWebp = await uploadPhoto(mgr1.cookie, { listing_id: String(phId), kind: 'mess', caption: 'Mess hall' },
-      { field: 'photo', filename: 'mess.webp', contentType: 'image/webp', data: WEBP });
-    ok('manager uploads a real WebP (200, approved)', upWebp.status === 200 && upWebp.d.photo.status === 'approved', upWebp);
     const fetchWebp = await fileGet('/api/photos/file/' + upWebp.d.photo.filename);
     ok('public GET of the approved WebP is 200 image/webp',
       fetchWebp.status === 200 && (fetchWebp.headers['content-type'] || '').startsWith('image/webp'), fetchWebp.headers);
@@ -1335,7 +1350,7 @@ async function main() {
       appJsFile.includes("$('sceneInner').style.transform = 'scale('"),
       'zoom wiring changed');
 
-    // 17. Phase 3 stat cards + Ask Hostel AI panel: every number is
+    // 17. Phase 3 stat cards + Quick filters panel: every number is
     // computed from the same live API data in-test (never hardcoded);
     // each chip performs its real action on the list + the scene; the
     // panel carries the honest line and no fake-AI text; empty states
@@ -1450,19 +1465,20 @@ async function main() {
       Stats.quickFilterStatus(3, 'cheapest') === 'Showing 3 hostels, cheapest first.' &&
       Stats.quickFilterStatus(0, null) === 'Showing all hostels.',
       Stats.quickFilterStatus(2, 'verified'));
-    const panelStart = indexHtml.indexOf('<aside class="ai-panel"');
+    const panelStart = indexHtml.indexOf('<aside class="quick-panel"');
     const panelEnd = indexHtml.indexOf('</aside>', panelStart);
     const panelHtml = indexHtml.slice(panelStart, panelEnd);
-    ok('panel carries the honest line and no fake-AI text',
-      panelHtml.includes('Shortcuts — no AI here yet. Each button filters the real list below.') &&
+    ok('panel is honestly Quick filters, no fake-AI label anywhere',
+      panelHtml.includes('Plain filter shortcuts — there is no AI here. Each button filters the real list below.') &&
+      indexHtml.includes('>Quick filters</button>') && !indexHtml.includes('Ask Hostel AI') &&
       !/thinking|typing|AI is/i.test(panelHtml) && !/thinking|typing|AI is/i.test(statsSrc),
       panelHtml.slice(0, 200));
     ok('panel has all four chips, a close button, a status line, the login note and a Show-all reset',
-      panelHtml.includes('id="aiPanel"') && indexHtml.includes('id="askAiBtn"') &&
+      panelHtml.includes('id="quickPanel"') && indexHtml.includes('id="quickFiltersBtn"') &&
       ['data-chip="pending"', 'data-chip="vacant"', 'data-chip="cheapest"', 'data-chip="verified"']
         .every(s => panelHtml.includes(s)) &&
-      panelHtml.includes('id="aiClose"') && panelHtml.includes('id="aiStatus"') &&
-      panelHtml.includes('id="aiShowAll"') && panelHtml.includes('id="aiPendingMsg"') &&
+      panelHtml.includes('id="quickClose"') && panelHtml.includes('id="quickStatus"') &&
+      panelHtml.includes('id="quickShowAll"') && panelHtml.includes('id="quickPendingMsg"') &&
       panelHtml.includes('href="/login-manager"') && panelHtml.includes('hidden'),
       'panel structure incomplete');
     ok('stat cards exist in the markup with real ids and the stated-only note',
@@ -1521,8 +1537,8 @@ async function main() {
       { liveReviews: liveStats.reviews, freshReviews: freshStats.reviews });
     ok('stat cards + panel CSS: 4-column grid, glass panel sliding in from the right, responsive',
       css.includes('.stats') && css.includes('repeat(4,1fr)') &&
-      css.includes('.ai-panel') && css.includes('translate(120%,-50%)') &&
-      css.includes('.ai-panel.is-open') && css.includes('.stat-value') &&
+      css.includes('.quick-panel') && css.includes('translate(120%,-50%)') &&
+      css.includes('.quick-panel.is-open') && css.includes('.stat-value') &&
       css.includes('.stats{grid-template-columns:repeat(2,1fr)}') &&
       css.includes('.stats{grid-template-columns:1fr}'),
       'Phase 3 CSS missing');

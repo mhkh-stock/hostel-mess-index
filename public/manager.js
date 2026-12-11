@@ -82,7 +82,7 @@ async function loadPhotos(listingId) {
   const d = await (await fetch('/api/manager/photos?listing_id=' + listingId)).json();
   const photos = d.photos || [];
   box.innerHTML = `<h4>Photos (${photos.length}/8)</h4>
-  <p>Photos are stored on this server and are lost if the site is redeployed — keep your originals.</p>
+  <p>New photos wait for master approval before they show publicly (status under each photo). Photos are stored on this server and are lost if the site is redeployed — keep your originals.</p>
   <div>${photos.map(ph => `<figure><img src="${escapeHtml(ph.url)}" alt="${escapeHtml(ph.caption || ph.kind)}" style="max-width:160px">
   <figcaption>${escapeHtml(ph.kind)}${ph.caption ? ' — ' + escapeHtml(ph.caption) : ''} (${escapeHtml(ph.status)})</figcaption>
   <button data-del-photo="${ph.id}">Delete</button></figure>`).join('') || '<p>No photos yet.</p>'}</div>
@@ -108,7 +108,7 @@ async function loadPhotos(listingId) {
     const rr = await fetch('/api/manager/photos', { method: 'POST', body: fd });
     const dd = await rr.json();
     if (!rr.ok) { msg.textContent = 'Error: ' + (dd.error || 'could not upload'); return; }
-    msg.textContent = 'Photo uploaded — it shows on your listing now.';
+    msg.textContent = 'Photo uploaded — it is pending master approval and is not public yet.';
     form.reset();
     loadPhotos(listingId);
   });

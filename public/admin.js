@@ -164,3 +164,32 @@ if (navLogoutBtn) navLogoutBtn.addEventListener('click', async () => {
   window.location.reload();
 });
 loadShellUser();
+
+// Pending manager photos queue: previews are fetched with the master
+// header (pending files are never public), approve/reject per photo.
+$('loadPhotosBtn').addEventListener('click', async () => {
+  const r = await fetch('/api/master/photos/pending', { headers: HM() });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { $('photosMsg').textContent = 'Error: ' + (d.error || 'could not load'); return; }
+  $('photosMsg').textContent = d.photos.length ? d.photos.length + ' photo(s) waiting for approval.' : 'No manager photos waiting for approval.';
+  $('photosList').innerHTML = d.photos.map(ph => `<article class="listing"><h3>${escapeHtml(ph.listing_name || '')}</h3>
+    <p>${escapeHtml(ph.kind)}${ph.caption ? ' — ' + escapeHtml(ph.caption) : ''} · ${escapeHtml(ph.created_at || '')}</p>
+    <img data-photo-preview="${ph.id}" alt="Pending manager photo" style="max-width:240px">
+    <p><button data-photo-approve="${ph.id}">Approve (make public)</button>
+    <button data-photo-reject="${ph.id}">Reject (keep hidden)</button></p></article>`).join('');
+  for (const ph of d.photos) {
+    const img = document.querySelector(`[data-photo-preview="${ph.id}"]`);
+    try {
+      const fr = await fetch(ph.url, { headers: HM() });
+      if (fr.ok && img) img.src = URL.createObjectURL(await fr.blob());
+    } catch { /* preview is best-effort; decision buttons still work */ }
+  }
+  document.querySelectorAll('[data-photo-approve],[data-photo-reject]').forEach(b => b.addEventListener('click', async () => {
+    const id = b.dataset.photoApprove || b.dataset.photoReject;
+    const action = b.dataset.photoApprove ? 'approve' : 'reject';
+    const rr = await fetch(`/api/master/photos/${id}/${action}`, { method: 'POST', headers: HM() });
+    const dd = await rr.json().catch(() => ({}));
+    $('photosMsg').textContent = rr.ok ? ('Photo ' + action + 'd.') : ('Error: ' + (dd.error || 'failed'));
+    if (rr.ok) $('loadPhotosBtn').click();
+  }));
+});

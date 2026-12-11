@@ -91,8 +91,10 @@ currently active" is a real, showable state.
   checked by their **magic bytes**, not just the file extension, and
   are stored under a random name (`photo-<32 hex chars>.jpg/png/webp`)
   — never the upload name.
-- Manager photos show immediately (approved on upload); the master
-  can remove any photo. Review photos (up to 3 per review) show only
+- Manager photos wait **pending** until the master approves them in the
+  Admin → Pending manager photos queue (reject keeps them hidden); they
+  are never public before approval. Photos approved under the old
+  approved-on-upload rule stay approved; the master can remove any photo. Review photos (up to 3 per review) show only
   when the review is approved; if a review is rejected after approval,
   its photos stop being public too. The master can open a pending
   photo with the master code while moderating; anyone else gets a 404.
@@ -236,8 +238,8 @@ is honest about what it is:
   monthly-equivalent rent, semester rows at rent ÷ 6, labelled as
   such). Nothing is hardcoded; with no listings the cards say so
   instead of showing a made-up number.
-- **"Ask Hostel AI" is not AI.** The panel says so in plain words
-  ("Shortcuts — no AI here yet") and holds only four shortcuts that
+- **"Quick filters" is not AI.** The panel says so in plain words
+  ("Filter shortcuts — not AI") and holds only four shortcuts that
   filter the real list and the real map: pending reviews (managers
   only, otherwise a login message), vacant rooms, cheapest hostels,
   verified only. A chip and the map always agree — chips operate on
@@ -262,7 +264,7 @@ is honest about what it is:
   rent chart, student figures labelled only with real approved
   reviewers; EXAMPLE rows never on the map.
 - Live stat cards (hostels, rooms stated, approved reviews,
-  cheapest rent) + an "Ask Hostel AI" panel of four honest shortcuts
+  cheapest rent) + an "Quick filters" panel of four honest shortcuts
   (no AI behind it — the panel says so).
 - Monthly total calculator: rent + mess (only when charged
   separately) + user extras.

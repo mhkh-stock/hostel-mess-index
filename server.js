@@ -12,8 +12,9 @@
 // approves them; students are active immediately. The master acts only via
 // the X-Master-Code header — ADMIN_CODE is fail-closed: the server exits
 // without it. There is no default code and no master login form.
-// Photos (Phase 3): manager uploads (JPG/PNG/WebP by magic bytes, 5 MB,
-// 8 per hostel, 20/day) are approved on upload and served from UPLOADS_DIR
+// Photos (Phase 3 + Phase-2 moderation): manager uploads (JPG/PNG/WebP by
+// magic bytes, 5 MB, 8 per hostel, 20/day) wait PENDING until the master
+// approves them, and are served from UPLOADS_DIR
 // (default ./uploads, /tmp/hostel-uploads on SnapDeploy — lost on redeploy).
 'use strict';
 const http = require('node:http');
@@ -1779,12 +1780,17 @@ const server = http.createServer(async (req, res) => {
     // Random stored name, never the upload name.
     const filename = 'photo-' + crypto.randomBytes(16).toString('hex') + PHOTO_EXT[detected];
     fs.writeFileSync(path.join(UPLOADS_DIR, filename), file.data);
-    // Manager photos show immediately (approved on upload, per the approved
-    // decision); the master can remove any photo.
+    // Manager photos are PENDING on upload (Phase-2 moderation fix): a
+    // manager-approved account is semi-trusted, but one rogue/compromised
+    // account must not put arbitrary images on a public listing instantly.
+    // The master approves/rejects from the photo queue; until then the
+    // photo is visible only to its uploader and the master (file route
+    // already enforces that for non-approved photos). Photos approved
+    // under the old rule stay approved — the master can still delete any.
     const info = db.prepare(`INSERT INTO photos(listing_id, uploader_id, kind, filename, caption, status)
-      VALUES(?,?,?,?,?,'approved')`).run(listingId, user.id, kind, filename, caption);
+      VALUES(?,?,?,?,?,'pending')`).run(listingId, user.id, kind, filename, caption);
     const id = Number(info.lastInsertRowid);
-    audit('photo.uploaded', user.id, 'manager', 'photo', id, 'listing_id=' + listingId + ',kind=' + kind);
+    audit('photo.uploaded', user.id, 'manager', 'photo', id, 'listing_id=' + listingId + ',kind=' + kind + ',status=pending');
     const row = db.prepare('SELECT * FROM photos WHERE id=?').get(id);
     return send(res, 200, { ok: true, photo: publicPhoto(row) });
   }
@@ -1815,6 +1821,27 @@ const server = http.createServer(async (req, res) => {
     return send(res, 200, { ok: true });
   }
 
+  if (req.method === 'GET' && p === '/api/master/photos/pending') {
+    if (!isMaster(req)) return send(res, 403, { error: 'wrong master code' });
+    const rows = db.prepare(`SELECT ph.*, l.name AS listing_name FROM photos ph
+      JOIN listings l ON l.id = ph.listing_id
+      WHERE ph.status='pending' AND ph.kind != 'review' ORDER BY ph.id`).all();
+    return send(res, 200, { photos: rows.map((r) => ({ ...publicPhoto(r), listing_name: r.listing_name })) });
+  }
+  const masterPhotoDecide = req.method === 'POST' && p.match(/^\/api\/master\/photos\/(\d+)\/(approve|reject)$/);
+  if (masterPhotoDecide) {
+    if (!isMaster(req)) return send(res, 403, { error: 'wrong master code' });
+    if (!originOk(req)) return send(res, 403, { error: 'bad origin' });
+    const photo = db.prepare('SELECT * FROM photos WHERE id=?').get(masterPhotoDecide[1]);
+    if (!photo) return send(res, 404, { error: 'not found' });
+    if (photo.kind === 'review') return send(res, 400, { error: 'review photos are moderated with their review' });
+    const decision = masterPhotoDecide[2] === 'approve' ? 'approved' : 'rejected';
+    db.prepare('UPDATE photos SET status=?, decide_reason=? WHERE id=?')
+      .run(decision, decision === 'approved' ? 'approved by master' : 'rejected by master', photo.id);
+    audit('photo.' + decision, null, 'master', 'photo', photo.id, 'listing_id=' + photo.listing_id);
+    const row = db.prepare('SELECT * FROM photos WHERE id=?').get(photo.id);
+    return send(res, 200, { ok: true, photo: publicPhoto(row) });
+  }
   const masterPhotoDel = req.method === 'POST' && p.match(/^\/api\/master\/photos\/(\d+)\/delete$/);
   if (masterPhotoDel) {
     if (!isMaster(req)) return send(res, 403, { error: 'wrong master code' });

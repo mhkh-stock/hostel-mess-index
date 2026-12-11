@@ -50,7 +50,7 @@
       <div class="scene-actions">
         <a class="pill pill-light" href="#find">⚲ Browse hostels</a>
         <a class="pill pill-light" href="/manager">Manager portal</a>
-        <button class="pill pill-accent" id="askAiBtn" type="button" aria-expanded="false" aria-controls="aiPanel">Ask Hostel AI</button>
+        <button class="pill pill-accent" id="quickFiltersBtn" type="button" aria-expanded="false" aria-controls="quickPanel">Quick filters</button>
       </div>
       <div class="zoom" role="group" aria-label="Scene zoom">
         <button id="zoomIn" type="button" aria-label="Zoom in">+</button>
@@ -75,21 +75,21 @@
     <label>Confirm new password <input name="confirm_password" type="password" required minlength="8" autocomplete="new-password"></label>
     <button>Change password</button></form><p id="pwMsg"></p></section>
 
-    <aside class="ai-panel" id="aiPanel" hidden aria-label="Ask Hostel AI — shortcuts">
-      <div class="ai-panel-head">
-        <div class="ai-panel-title"><span class="ai-panel-dot" aria-hidden="true"></span><div><b>Ask Hostel AI</b><span class="ai-panel-sub">Hostel shortcuts</span></div></div>
-        <button class="icon-btn ai-close" id="aiClose" type="button" aria-label="Close panel">×</button>
+    <aside class="quick-panel" id="quickPanel" hidden aria-label="Quick filters">
+      <div class="quick-panel-head">
+        <div class="quick-panel-title"><span class="quick-panel-dot" aria-hidden="true"></span><div><b>Quick filters</b><span class="quick-panel-sub">Filter shortcuts — not AI</span></div></div>
+        <button class="icon-btn quick-close" id="quickClose" type="button" aria-label="Close panel">×</button>
       </div>
-      <p class="ai-honest">Shortcuts — no AI here yet. Each button filters the real list below.</p>
-      <div class="ai-chips">
+      <p class="quick-honest">Plain filter shortcuts — there is no AI here. Each button filters the real list below.</p>
+      <div class="quick-chips">
         <button type="button" data-chip="pending">Show pending reviews</button>
         <button type="button" data-chip="vacant">Show vacant rooms</button>
         <button type="button" data-chip="cheapest">Show cheapest hostels</button>
         <button type="button" data-chip="verified">Show verified only</button>
       </div>
-      <p class="ai-status" id="aiStatus" aria-live="polite"></p>
-      <p class="ai-pending" id="aiPendingMsg" hidden>Log in as a manager to see pending reviews. <a href="/login-manager">Log in</a></p>
-      <button class="pill pill-light ai-show-all" id="aiShowAll" type="button" hidden>Show all</button>
+      <p class="quick-status" id="quickStatus" aria-live="polite"></p>
+      <p class="quick-pending" id="quickPendingMsg" hidden>Log in as a manager to see pending reviews. <a href="/login-manager">Log in</a></p>
+      <button class="pill pill-light quick-show-all" id="quickShowAll" type="button" hidden>Show all</button>
     </aside>
 
     <section class="card" id="find"><h2>Find a hostel</h2>

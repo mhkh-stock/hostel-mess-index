@@ -23,7 +23,14 @@ function fillAreas(city, sel) {
 $('city').addEventListener('change', () => fillAreas($('city').value, $('area')));
 
 function badge(l) {
-  if (l.status === 'VERIFIED') return `<span class="b v">✓ VERIFIED${l.last_verified ? ' · ' + escapeHtml(l.last_verified) : ''}</span>`;
+  if (l.status === 'VERIFIED') {
+    let age = '';
+    if (l.last_verified) {
+      const days = Math.floor((Date.now() - Date.parse(l.last_verified + 'T12:00:00Z')) / 86400000);
+      if (Number.isFinite(days) && days >= 0) age = ' (' + days + ' days ago' + (days > 90 ? ' — old, re-check the price' : '') + ')';
+    }
+    return `<span class="b v">✓ VERIFIED${l.last_verified ? ' · ' + escapeHtml(l.last_verified) + age : ''}</span>`;
+  }
   if (l.status === 'EXAMPLE') return '<span class="b e">EXAMPLE — demo only</span>';
   return '<span class="b l">LISTED — unverified manager listing</span>';
 }
@@ -48,7 +55,7 @@ async function search() {
   if ($('maxRent').value) q.set('max_rent', $('maxRent').value);
   if ($('showExamples').checked) q.set('show_examples', '1');
   const d = await (await fetch('/api/listings?' + q)).json();
-  // Phase 3 quick filter (Ask Hostel AI chips): applied on top of the
+  // Phase 3 quick filter (Quick filters chips): applied on top of the
   // server-filtered rows, so it composes with city/area/type/room/mess/
   // max-rent/sort instead of building a second filtering system.
   // getQuickFilter / applyQuickFilter live in the STATS section below;
@@ -453,14 +460,14 @@ async function loadScene() {
       'No VERIFIED or LISTED hostels are on the map yet. Approved managers add hostels from the Manager portal.');
     return;
   }
-  // Phase 3 quick filter (Ask Hostel AI chips): the same filter the list
+  // Phase 3 quick filter (Quick filters chips): the same filter the list
   // uses, applied here so the map shows what the list shows. A filter
   // that matches nothing is an honest empty state, not "no hostels".
   const qf = (typeof getQuickFilter === 'function') ? getQuickFilter() : null;
   const shown = (qf && typeof applyQuickFilter === 'function') ? applyQuickFilter(listed, qf) : listed;
   if (!shown.length) {
     renderEmpty(inner, 'No hostels match this filter',
-      'Use “Show all” in the Ask Hostel AI panel to see every hostel again.',
+      'Use “Show all” in the Quick filters panel to see every hostel again.',
       { text: 'Show all hostels', onClick: () => { if (typeof setQuickFilter === 'function') setQuickFilter(null); } });
     return;
   }
@@ -490,7 +497,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Scene;
 // --- Phase 2: the 3D scene (above) is the map on the home page.
 Scene.loadScene();
 
-// ---- BEGIN STATS (Phase 3: stat cards + Ask Hostel AI panel) ----
+// ---- BEGIN STATS (Phase 3: stat cards + Quick filters panel) ----
 // The stat cards and the panel live in app.js (not a separate file)
 // because server.js serves static files from a fixed per-file list and
 // this phase does not change server.js. Tests extract this section by
@@ -713,16 +720,16 @@ async function setQuickFilter(filter) {
       const s = document.getElementById('sort');
       if (s) s.value = 'asc';
     }
-    const msg = document.getElementById('aiPendingMsg');
+    const msg = document.getElementById('quickPendingMsg');
     if (msg) msg.hidden = true;
   }
   if (typeof search === 'function') { try { await search(); } catch {} }
   if (typeof Scene !== 'undefined' && Scene.loadScene) { try { await Scene.loadScene(); } catch {} }
   if (typeof document !== 'undefined') {
-    const status = document.getElementById('aiStatus');
+    const status = document.getElementById('quickStatus');
     const count = document.querySelectorAll('#results .listing').length;
     if (status) status.textContent = quickFilterStatus(count, filter);
-    const showAll = document.getElementById('aiShowAll');
+    const showAll = document.getElementById('quickShowAll');
     if (showAll) showAll.hidden = !filter;
   }
 }
@@ -731,12 +738,12 @@ async function handleChip(name) {
   if (typeof document === 'undefined') return;
   if (name === 'pending') {
     const act = pendingReviewsAction(await getMyRole());
-    const status = document.getElementById('aiStatus');
+    const status = document.getElementById('quickStatus');
     if (status) status.textContent = act.message;
     if (act.action === 'open-queue') {
       if (typeof window !== 'undefined') window.location.href = act.url;
     } else {
-      const msg = document.getElementById('aiPendingMsg');
+      const msg = document.getElementById('quickPendingMsg');
       if (msg) msg.hidden = false;
     }
     return;
@@ -746,21 +753,21 @@ async function handleChip(name) {
 
 function openAiPanel() {
   if (typeof document === 'undefined') return;
-  const p = document.getElementById('aiPanel');
+  const p = document.getElementById('quickPanel');
   if (!p) return;
   p.hidden = false;
   const show = () => p.classList.add('is-open');
   if (typeof requestAnimationFrame === 'function') requestAnimationFrame(show);
   else show();
-  const b = document.getElementById('askAiBtn');
+  const b = document.getElementById('quickFiltersBtn');
   if (b) b.setAttribute('aria-expanded', 'true');
 }
 function closeAiPanel() {
   if (typeof document === 'undefined') return;
-  const p = document.getElementById('aiPanel');
+  const p = document.getElementById('quickPanel');
   if (!p) return;
   p.classList.remove('is-open');
-  const b = document.getElementById('askAiBtn');
+  const b = document.getElementById('quickFiltersBtn');
   if (b) b.setAttribute('aria-expanded', 'false');
   setTimeout(() => { if (!p.classList.contains('is-open')) p.hidden = true; }, 260);
 }
@@ -775,22 +782,22 @@ if (typeof window !== 'undefined') window.Stats = Stats;
 if (typeof module !== 'undefined' && module.exports) module.exports = Stats;
 // ---- END STATS ----
 
-// --- Phase 3: wire the Ask Hostel AI panel (browser only) and load the
+// --- Phase 3: wire the Quick filters panel (browser only) and load the
 // stat cards. Guarded so the extracted STATS section above stays
 // DOM-free at definition time.
 if (typeof document !== 'undefined') {
-  const askBtn = document.getElementById('askAiBtn');
+  const askBtn = document.getElementById('quickFiltersBtn');
   if (askBtn) askBtn.addEventListener('click', () => {
-    const p = document.getElementById('aiPanel');
+    const p = document.getElementById('quickPanel');
     if (p && p.hidden) openAiPanel();
     else closeAiPanel();
   });
-  const closeBtn = document.getElementById('aiClose');
+  const closeBtn = document.getElementById('quickClose');
   if (closeBtn) closeBtn.addEventListener('click', closeAiPanel);
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeAiPanel(); });
-  document.querySelectorAll('#aiPanel [data-chip]').forEach(b =>
+  document.querySelectorAll('#quickPanel [data-chip]').forEach(b =>
     b.addEventListener('click', () => handleChip(b.getAttribute('data-chip'))));
-  const showAllBtn = document.getElementById('aiShowAll');
+  const showAllBtn = document.getElementById('quickShowAll');
   if (showAllBtn) showAllBtn.addEventListener('click', () => setQuickFilter(null));
   loadStats();
 }
