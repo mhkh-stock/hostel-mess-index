@@ -142,3 +142,21 @@ Real Netlify Database provisioning/credit burn, Blobs behaviour on
 the platform, function routing, browser photo-resize on a real phone,
 and 375px visual layout. Local tests prove handler logic, SQL,
 migration, seed, throttling, and photo guards.
+
+## Updates
+
+Current version: **1.1.0** (2026-12-12). The app checks `public/version.json`
+on load and every 30 minutes (`public/update.js`); when a newer version is
+published, visitors see a "New version available" banner and a footer chip
+(`v1.1.0 · Check for updates`) for a manual check. "Update now" clears Cache
+Storage, unregisters any service worker and reloads with `?v=<new version>`.
+
+On **every push**, bump all three together: `version` in
+`public/version.json`, `APP_VERSION` in `public/update.js`, and `version` in
+`package.json` (plus `buildDate`/`notes` in `version.json`). If they drift,
+visitors either never see the banner or see it forever.
+
+Netlify credit freeze: this code is pushed to GitHub only — **no Netlify
+deploy was made for v1.1.0**. The update feature goes live on the site after
+the Vercel move / Netlify credit reset, whichever publishes this code first;
+until then the live site does not have it yet.
